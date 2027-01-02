@@ -10,6 +10,10 @@ A Decky plugin that tells you in Steam when a Windows game you start with Lutris
 
 ### Install
 
+The easiest way is [DeckyHub](https://github.com/mazillka/deckyhub-plugin#installing-deckyhub), an unofficial plugin store for Decky: search for **Otterdated** there. It also tells you about new versions.
+
+Without DeckyHub:
+
 1. Turn on **Developer mode** in Decky's settings.
 2. Under **Developer**, enter this address at **Install Plugin from URL**. It always leads to the newest version:
 
@@ -17,7 +21,7 @@ A Decky plugin that tells you in Steam when a Windows game you start with Lutris
    github.com/akrueger90/otterdated-lutris-update-checker/releases/latest/download/Otterdated.zip
    ```
 
-To update, install it from the same address again. Your settings stay.
+To update without DeckyHub, install it from the same address again. Your settings stay.
 
 ### How it works
 
@@ -37,6 +41,10 @@ Ein Decky-Plugin, das in Steam Bescheid gibt, wenn es für Windows-Spiele aus Lu
 
 ### Installieren
 
+Am einfachsten geht es mit [DeckyHub](https://github.com/mazillka/deckyhub-plugin#installing-deckyhub), einem inoffiziellen Plugin-Store für Decky: Suche dort nach **Otterdated**. DeckyHub sagt dir auch bei neuen Versionen Bescheid.
+
+Ohne DeckyHub:
+
 1. In den Decky-Einstellungen den **Entwicklermodus** einschalten.
 2. Unter **Entwickler** bei **Plugin von URL installieren** diese Adresse eingeben. Sie führt immer zur neuesten Version:
 
@@ -44,7 +52,7 @@ Ein Decky-Plugin, das in Steam Bescheid gibt, wenn es für Windows-Spiele aus Lu
    github.com/akrueger90/otterdated-lutris-update-checker/releases/latest/download/Otterdated.zip
    ```
 
-Zum Aktualisieren installierst du es noch einmal von derselben Adresse. Deine Einstellungen bleiben erhalten.
+Zum Aktualisieren ohne DeckyHub installierst du es noch einmal von derselben Adresse. Deine Einstellungen bleiben erhalten.
 
 ### So funktioniert es
 
