@@ -30,6 +30,7 @@ To update without DeckyHub, install it from the same address again. Your setting
 - If the files are newer but the program itself is much older, the game is listed under **Maybe outdated**, without a notification.
 - **I have the newest version** remembers the current build. Only the next one is reported then.
 - New DLCs are reported from the second check on, announced ones only once they are out. Steam doesn't tell which ones you already have.
+- If the drive with a game isn't connected, the game keeps its result. The plugin remembers how new the files were and goes on looking for updates and DLCs. Only games whose files it has never seen are listed under **Files not reachable**.
 - If a game can't be checked, the reason is shown with the game, and the plugin tries again later.
 - If the plugin can't find a game for certain, you choose it yourself. You can search for another title or the number on Steam. For games the comparison doesn't suit, such as old DVD editions, press **Don't check this game**.
 
@@ -61,6 +62,7 @@ Zum Aktualisieren ohne DeckyHub installierst du es noch einmal von derselben Adr
 - Sind die Dateien neuer, das Programm selbst aber viel älter, steht das Spiel unter **Vielleicht veraltet**, ohne Benachrichtigung.
 - **Ich habe die neueste Version** merkt sich den aktuellen Build. Gemeldet wird dann erst der nächste.
 - Neue DLCs werden ab der zweiten Prüfung gemeldet, angekündigte erst, wenn sie erschienen sind. Welche du schon hast, ist über Steam nicht erkennbar.
+- Ist das Laufwerk mit einem Spiel nicht angeschlossen, behält das Spiel sein Ergebnis. Das Plugin merkt sich den Stand der Dateien und sucht weiter nach Updates und DLCs. Nur Spiele, deren Dateien es noch nie gesehen hat, stehen unter **Dateien nicht erreichbar**.
 - Klappt die Prüfung bei einzelnen Spielen nicht, steht der Grund beim Spiel, und das Plugin versucht es später noch einmal.
 - Findet das Plugin ein Spiel nicht eindeutig, wählst du es selbst aus. Dafür kannst du nach einem anderen Titel oder der Steam-Nummer suchen. Spiele, für die der Vergleich nicht passt, etwa alte DVD-Fassungen, lassen sich mit **Dieses Spiel nicht prüfen** abschalten.
 

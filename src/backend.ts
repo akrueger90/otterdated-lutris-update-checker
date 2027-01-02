@@ -7,6 +7,9 @@ export interface Result {
   source: "steam" | null;
   installed: string | null;
   files_date: number;
+  checked: number;
+  /** Missing in results of older versions, which read the files at every check. */
+  files_read?: number;
   build?: string | null;
   latest_date?: number | null;
   notes?: { title: string; date: number } | null;
@@ -14,7 +17,7 @@ export interface Result {
   dlc_count?: number;
   dlc_problem?: string;
 }
-/** What game_records.py says instead of a text about a game whose files are missing. */
+/** What checker.py says instead of a text about a game whose files are missing. */
 export const NO_FILES = "no_files";
 /** How game_records.py sorts the games, in the order in which the panel shows them. */
 export const GROUPS = ["update", "maybe", "unassigned", "no_result", "no_files", "current", "ignored"] as const;

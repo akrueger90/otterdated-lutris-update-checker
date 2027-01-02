@@ -7,6 +7,8 @@ from game_files import Files
 from lutris_library import Game
 from stores import Dlc, RateLimited, Steam, StoreError, normal
 
+# Stands for a problem that the panel has its own text for, see backend.ts
+NO_FILES = "no_files"
 # Files are often packed some time before Steam publishes them
 GRACE = 2 * 86400
 # So much older than Steam's build that the version may be old although the files were written later
@@ -20,6 +22,7 @@ class Result(TypedDict, total=False):
     checked: int
     installed: Optional[str]
     files_date: int
+    files_read: int  # longer ago than "checked" if the drive wasn't connected then
     build: Optional[str]
     latest_date: Optional[int]
     notes: Optional[Dict[str, Any]]
@@ -28,12 +31,19 @@ class Result(TypedDict, total=False):
     dlc_problem: str
 
 
+class KnownFiles(TypedDict):
+    """What the files said when they could last be reached."""
+    read: int
+    files: Files
+
+
 class Entry(TypedDict, total=False):
     """What is known about a game."""
     name: str  # in Lutris, to notice when its number belongs to another game
     exe: str
     steam_id: Optional[int]  # None as long as it isn't certain
     candidates: List[Dict[str, Any]]  # what the search found, for the user to choose from
+    known_files: KnownFiles
     ignored: bool  # the user doesn't want this game checked
     confirmed: str  # the build the user has said is the installed one
     seen: Dict[str, int]  # the build that was the newest one when these files were first checked
@@ -84,14 +94,21 @@ def judge(files: Files, build: Dict[str, Any], entry: Entry, now: float) -> str:
 def check(game: Game, entry: Entry, steam: Steam, now: Optional[float] = None) -> List[News]:
     """Look up one game, update its entry, and return what to tell the user.
 
-    Raises OSError if the game's files can't be reached, and StoreError if Steam doesn't answer.
+    If the game's files can't be reached, this goes by what they said before and leaves NO_FILES as the problem.
+    Raises OSError if nothing is known about them, and StoreError if Steam doesn't answer.
     The entry may be half updated then, so give it a copy.
     """
     now = now or time.time()
-    files = game_files.inspect(game["exe"], game["prefix"])
+    try:
+        entry["known_files"] = {"read": int(now), "files": game_files.inspect(game["exe"], game["prefix"])}
+    except OSError:
+        if "known_files" not in entry:
+            raise
+        entry["problem"] = NO_FILES
+    files = entry["known_files"]["files"]
     result: Result = {
         "installed": None if files["version_is_engine"] else files["version"],
-        "files_date": files["files_date"], "checked": int(now),
+        "files_date": files["files_date"], "files_read": entry["known_files"]["read"], "checked": int(now),
     }
     dlcs = _ask_steam(game, files, entry, result, steam, now)
     entry["result"] = result
