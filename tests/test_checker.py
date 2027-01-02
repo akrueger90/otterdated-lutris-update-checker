@@ -170,7 +170,7 @@ def test_steam_appid_file_wins_over_search(add):
 
 
 def test_missing_drive_keeps_last_answer(add, serve, save):
-    game, entry = add(), {"result": {"status": "update"}}
+    game, entry = add(), {"result": {"source": "steam", "status": "update"}}
     os.unlink(game["exe"])
     with pytest.raises(OSError):
         check(game, entry, Web())
@@ -180,12 +180,61 @@ def test_missing_drive_keeps_last_answer(add, serve, save):
     async def go(service):
         await service.check_all()
         shown = (await service.get_overview())["games"][0]
-        assert shown["result"] == {"status": "update"} and shown["problem"] == game_records.NO_FILES and shown["group"] == "no_files"
+        assert shown["result"] == entry["result"] and shown["problem"] == game_records.NO_FILES and shown["group"] == "update"
         add()
         await service._check_what_is_due()  # the drive is back
         shown = (await service.get_overview())["games"][0]
         assert "problem" not in shown and shown["result"]["source"] == "steam"
     serve([game], Web(), go)
+
+
+def test_missing_drive_doesnt_hide_a_new_build(add, serve):
+    game, web = add(age=5, built=NOW - 30 * DAY), Web(dlcs=[11])
+
+    async def go(service):
+        async def check_all():
+            await service.check_all()
+            return (await service.get_overview())["games"][0]
+
+        before = (await check_all())["result"]
+        assert before["status"] == "current"
+        os.unlink(game["exe"])
+        shown = await check_all()
+        assert shown["group"] == "current" and shown["problem"] == game_records.NO_FILES
+        assert shown["result"]["files_read"] == before["files_read"]
+        web.build, web.build_age, web.dlcs = "101", 1, [11, 12]
+        assert (await check_all())["group"] == "update"
+        assert [n["kind"] for n in await service.get_news()] == ["update", "dlc"]
+        add(age=0, built=NOW)
+        await service._check_what_is_due()  # the drive is back, with the update installed
+        shown = (await service.get_overview())["games"][0]
+        assert "problem" not in shown and shown["group"] == "current"
+    serve([game], web, go)
+
+
+def test_missing_drive_and_no_answer_from_steam_keep_the_result(add, serve):
+    game, web = add(), Web()
+
+    async def go(service):
+        await service.check_all()
+        os.unlink(game["exe"])
+        web.down = "steamcmd"
+        await service.check_all()
+        shown = (await service.get_overview())["games"][0]
+        assert shown["group"] == "update" and "500" in shown["problem"]
+    serve([game], web, go)
+
+
+def test_known_files_dont_count_for_a_game_installed_somewhere_else(tmp_path):
+    records = game_records.GameRecords(tmp_path / "games.json")
+    game = {"key": "1", "name": "Quest", "exe": "/a/game.exe", "prefix": ""}
+    records.recognise(game)
+    before = records.get("1")
+    records.answer("1", before, {**before, "known_files": {}}, [])
+    records.recognise(game)
+    assert "known_files" in records.get("1")
+    records.recognise({**game, "exe": "/b/game.exe"})
+    assert "known_files" not in records.get("1")
 
 
 def test_unreal_layout_uses_whole_folder(add, tmp_path):
@@ -424,7 +473,9 @@ def test_panel_knows_the_groups_and_the_missing_files():
 
 @pytest.mark.parametrize("entry, group", [
     ({"ignored": True, "problem": game_records.NO_FILES}, "ignored"),
-    ({"problem": game_records.NO_FILES, "result": {"source": "steam", "status": "update"}}, "no_files"),
+    ({"problem": game_records.NO_FILES, "result": {"source": "steam", "status": "update"}}, "update"),
+    ({"problem": game_records.NO_FILES, "result": {"source": None, "status": "unknown"}}, "unassigned"),
+    ({"problem": game_records.NO_FILES}, "no_files"),
     ({"problem": "HTTP 500", "result": {"source": "steam", "status": "update"}}, "update"),
     ({"problem": "HTTP 500"}, "no_result"),
     ({"result": {"source": "steam", "status": "unknown"}}, "no_result"),

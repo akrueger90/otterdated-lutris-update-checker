@@ -9,12 +9,10 @@ from uuid import uuid4
 
 import decky
 
-from checker import Entry, News
+from checker import NO_FILES, Entry, News
 from lutris_library import Game
 
 RECENT = 20 * 3600  # a check that was cut short goes on with the games it is still missing
-# Stands for a problem that the panel has its own text and group for, see backend.ts
-NO_FILES = "no_files"
 _NO_FILES_BEFORE = "The game's files can't be reached. Is the drive connected?"  # what 0.1.0 saved instead
 _SHOWN = ("steam_id", "candidates", "ignored", "problem", "exe", "result")
 
@@ -28,7 +26,7 @@ def group_of(entry: Entry) -> str:
     result = entry.get("result")
     if entry.get("ignored"):
         return "ignored"
-    if entry.get("problem") == NO_FILES:
+    if entry.get("problem") == NO_FILES and not result:
         return "no_files"
     if result and not result.get("source"):
         return "unassigned"
@@ -115,6 +113,8 @@ class GameRecords:
         entry = self._entry(game["key"])
         if not self._is_same(game, entry):
             entry.clear()
+        if entry.get("exe") != game["exe"]:
+            entry.pop("known_files", None)  # installed anew somewhere else, perhaps in another version
         entry.update(name=game["name"], exe=game["exe"])
 
     def answer(self, key: str, before: Entry, after: Entry, news: List[News]) -> bool:

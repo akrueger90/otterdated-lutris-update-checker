@@ -9,8 +9,8 @@ import decky
 
 import checker
 import lutris_library
-from checker import News
-from game_records import NO_FILES, GameRecords, within
+from checker import NO_FILES, News
+from game_records import GameRecords, within
 from lutris_library import Game
 from stores import RateLimited, Steam
 
@@ -158,7 +158,7 @@ class Service:
             try:
                 news = await asyncio.to_thread(checker.check, game, entry, self._steam)
             except OSError:
-                # Keep the last answer
+                # Nothing to compare with. Keep the last answer, if there is one.
                 entry = {**before, "problem": NO_FILES}
             if self._records.answer(game["key"], before, entry, news):
                 return

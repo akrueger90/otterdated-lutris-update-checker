@@ -13,6 +13,8 @@ const german: Record<string, string> = {
   "Steam doesn't say how new this game is.": "Steam verrät für dieses Spiel keinen Stand.",
   "Files not reachable": "Dateien nicht erreichbar",
   "Is the drive with these games connected?": "Ist das Laufwerk mit diesen Spielen angeschlossen?",
+  "Drive not connected": "Laufwerk nicht angeschlossen",
+  "Drive not connected. Compared with the files as they were on": "Laufwerk nicht angeschlossen. Verglichen mit dem Stand der Dateien vom",
   "Expected at": "Erwartet unter",
   "The game's files can't be reached. Is the drive connected?": "Die Dateien des Spiels sind nicht erreichbar. Ist das Laufwerk angeschlossen?",
   "The last check failed": "Die letzte Prüfung ist fehlgeschlagen",

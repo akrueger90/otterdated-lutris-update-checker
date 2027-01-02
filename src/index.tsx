@@ -36,7 +36,12 @@ const problemText = (problem: string) =>
   problem === NO_FILES ? t("The game's files can't be reached. Is the drive connected?") : problem;
 
 function describe({ result: r, problem, exe }: Game): string {
-  const lines = problem ? [`${t("The last check failed")}: ${problemText(problem)}`] : [];
+  const lines: string[] = [];
+  if (problem === NO_FILES && r) {
+    lines.push(`${t("Drive not connected. Compared with the files as they were on")} ${date(r.files_read ?? r.checked)}`);
+  } else if (problem) {
+    lines.push(`${t("The last check failed")}: ${problemText(problem)}`);
+  }
   if (problem === NO_FILES && exe) lines.push(`${t("Expected at")}: ${exe}`);
   if (!r) return lines.join("\n") || t("Not checked yet");
   if (!r.source) return [...lines, t("Not found on Steam for certain. Choose the game yourself.")].join("\n");
@@ -54,8 +59,9 @@ function describe({ result: r, problem, exe }: Game): string {
 /** The one line below a game's name in the list. */
 function summary({ group, problem, result }: Game): string | undefined {
   if (group === "ignored" || group === "no_files") return undefined; // the group says it once for all
-  if (problem) return problem;
-  return result?.status === "update" ? `${date(result.files_date)} → ${date(result.latest_date)}` : undefined;
+  if (problem && problem !== NO_FILES) return problem;
+  const dates = result?.status === "update" && `${date(result.files_date)} → ${date(result.latest_date)}`;
+  return [dates, problem && t("Drive not connected")].filter(Boolean).join(" · ") || undefined;
 }
 
 function GameDialog({ game, changed, closeModal }: { game: Game; changed: () => void; closeModal?: () => void }) {
